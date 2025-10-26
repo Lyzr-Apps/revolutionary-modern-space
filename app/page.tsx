@@ -76,12 +76,23 @@ export default function HomePage() {
 
       const data = await response.json()
 
+      let botContent = 'I apologize, but I could not process your question. Please try again.'
+
+      // Handle different response formats
+      if (data.raw_response) {
+        botContent = data.raw_response
+      } else if (typeof data.response === 'string') {
+        botContent = data.response
+      } else if (data.response?.message) {
+        botContent = data.response.message
+      } else if (data.response) {
+        botContent = JSON.stringify(data.response)
+      }
+
       const botMessage: Message = {
         id: Date.now().toString(),
         role: 'bot',
-        content: typeof data.response === 'string'
-          ? data.response
-          : data.response?.message || 'I apologize, but I could not process your question. Please try again.',
+        content: botContent,
         timestamp: new Date(),
       }
 
